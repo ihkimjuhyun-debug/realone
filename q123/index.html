@@ -1,0 +1,25 @@
+/* --- index.html 내의 fetch 부분만 이렇게 바뀝니다 --- */
+async function getDeepFeedback(blob) {
+    document.getElementById('feedbackArea').innerHTML = "<p style='text-align:center; padding:20px;'>Vercel 보안 서버를 통해 AI가 분석 중입니다...</p>";
+    
+    // (STT 로직은 기존과 동일하게 유지하거나 추가하세요)
+    const userSpeech = "I visited the gym yesterday to do some powerlifting."; 
+
+    const prompt = `Analyze user speech about topic "${document.getElementById('targetTxt').innerText}". 
+    Break into sentences. 0-100 score. 
+    JSON: {"total_score": 85, "sentences": [{"orig": "", "better_en": "", "better_ko": "", "tip_en": "", "tip_ko": ""}]}`;
+
+    try {
+        // [수정됨] Netlify 경로 대신 Vercel API 경로 호출
+        const gptResponse = await fetch("/api/openai-proxy", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                prompt: prompt + "\nSpeech: " + userSpeech
+            })
+        });
+
+        const res = await gptResponse.json();
+        
+        // 데이터 처리 로직은 기존과 동일
+        // ... (이후 entry 생성 및 renderFeedbackView 호출)
